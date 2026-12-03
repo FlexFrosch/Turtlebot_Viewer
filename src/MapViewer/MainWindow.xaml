@@ -1,0 +1,135 @@
+﻿<Window x:Class="MapViewer.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:MapViewer"
+        mc:Ignorable="d"
+        FontSize="14px"
+        Title="MainWindow" Height="850" Width="1450">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="60px"/>
+        </Grid.RowDefinitions>
+        
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="0.7*"/>
+            <ColumnDefinition Width="0.3*"/>
+        </Grid.ColumnDefinitions>
+        
+        
+        <Label x:Name="AppTitle" Grid.Row="0" Grid.Column="0" FontSize="26">MapViewer</Label>
+
+        <Label Background="#f0f0f0" Grid.Row="0" Grid.Column="1" Padding="10px"
+               HorizontalContentAlignment="Center">
+            Backend
+        </Label>
+
+        <TextBox x:Name="BackendURL" Grid.Column="2" Grid.Row="0" Background="AntiqueWhite"
+                 VerticalContentAlignment="Center">
+            https://
+        </TextBox>
+
+
+        <Button x:Name="ConnectToBackend" Grid.Column="3" Grid.Row="0"
+                Background="#CDCDCD" Click="ConnectToBackend_Click">
+            Verbinden
+        </Button>
+        
+
+        <TextBox Grid.Column="3" Grid.Row="1" Background="#f0f0fe"></TextBox>
+
+        
+        <Grid Grid.Column="0" Grid.Row="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+            
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            
+            <Label FontSize="22" x:Name="SavedCards" Margin="5px">Gespeicherte Karten</Label>
+
+            
+            <ListBox Grid.Column="0" Grid.Row="1" Background="#f0f0fe"></ListBox>
+
+        
+        </Grid>
+        
+        
+        <Grid Grid.Column="1" Grid.ColumnSpan="2" Grid.Row="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+
+            <TextBlock FontSize="18px" Grid.Row="0" Grid.Column="0" Margin="10px">
+                Map
+            </TextBlock>
+            
+
+            <RepeatButton x:Name="Zoom_in"
+                    FontSize="12" Padding="10px 5px" Grid.Row="0" Grid.Column="1" Margin="10px"
+                    BorderThickness="1.5" BorderBrush="SteelBlue" Click="Zoom_in_click">
+                +
+            </RepeatButton>
+            
+
+            <Label x:Name="ZoomLabel" Grid.Column="2" VerticalContentAlignment="Center"
+                   Padding="10px 5px"
+                   BorderThickness="1" BorderBrush="SteelBlue">
+                100%
+            </Label>
+            
+
+            <RepeatButton x:Name="Zoom_out"
+                FontSize="12" Padding="10px 5px" Grid.Row="0" Grid.Column="3" Margin="10px"
+                BorderThickness="1.5" BorderBrush="SteelBlue" Click="Zoom_out_Click">
+                -
+            </RepeatButton>
+
+
+            <Button Grid.Row="0" Grid.Column="4" Margin="10px" 
+                    BorderThickness="1.5" BorderBrush="SteelBlue" Click="Button_Click">
+                Reset
+            </Button>
+
+
+            <ScrollViewer x:Name="MapView" Background="#CDCDCD" Margin="5px"
+                          Grid.Column="0" Grid.Row="1" Grid.ColumnSpan="5" 
+                          HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+                
+                
+                <Image x:Name="MapImage" Source="/Data/Map.png"  Stretch="None">
+                    <Image.LayoutTransform>
+                        <ScaleTransform x:Name="MapScale" ScaleX="1" ScaleY="1"/>
+                    </Image.LayoutTransform>
+                </Image>
+                
+                
+            </ScrollViewer>
+            
+            
+            <TextBox Grid.Row="3">Hallo</TextBox>
+        </Grid> 
+
+    </Grid>
+</Window>
