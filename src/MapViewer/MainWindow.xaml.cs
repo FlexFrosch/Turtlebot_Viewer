@@ -80,13 +80,24 @@ namespace MapViewer
             bool result = Uri.TryCreate(uriName, UriKind.Absolute, out uriResult)
                 && (uriResult.Scheme == Uri.UriSchemeHttp || uriResult.Scheme == Uri.UriSchemeHttps);
 
-            if (!result)
-                MessageBox.Show("Ungültige URL");
+            try
+            {
 
-            bool portEingetippt = uriResult.OriginalString.Contains(uriResult.Host + ":");
+                if (!result)
+                {
+                    MessageBox.Show("Ungültige URL");
+                    return; // Ohne gültige URL wäre uriResult hiermit null, also hier abbrechen
+                }
 
-            if (!portEingetippt)
-                MessageBox.Show("Ports sind ungültig!");
+                bool portEingetippt = uriResult.OriginalString.Contains(uriResult.Host + ":");
+
+                if (!portEingetippt)
+                    MessageBox.Show("Ports sind ungültig!");
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Fehler bei der URL-Prüfung: {ex.Message}");
+            }
 
 
             // 2. Jetzt wird eine Verbindung mit der FastAPI URL aufgebaut.
