@@ -70,12 +70,36 @@ namespace MapViewer
             ZoomLabel.Content = $"{ZoomValue}%";
         }
 
+
+        // This function is responsible for adding the map data into the listbox 
+        // (See ConnectToBackend_Click)
+        private async Task AddMapData(Uri uriResult)
+        {
+            HttpResponseMessage response = await http.GetAsync(new Uri(uriResult, "/maps"));
+
+            if (!response.IsSuccessStatusCode)
+            {
+                MessageBox.Show($"Backend antwortet mit Fehler {(int)response.StatusCode}");
+                return;
+            }
+
+
+            string inhalt = await response.Content.ReadAsStringAsync();
+
+            MapDataList.Items.Clear();
+            MapDataList.Items.Add(inhalt);
+
+            
+            MessageBox.Show("Map Daten vom Backend geholt ");
+        }
+
+
         private async void ConnectToBackend_Click(object sender, RoutedEventArgs e)
         {
             string uriName = BackendURL.Text.Trim();
             Uri uriResult;
 
-            // 1. Zuerst prüfen ob die URL korrekt mit den Ports eingegeben wurde
+            // 1. Firstly check if the typed in URL is correct
 
             bool result = Uri.TryCreate(uriName, UriKind.Absolute, out uriResult)
                 && (uriResult.Scheme == Uri.UriSchemeHttp || uriResult.Scheme == Uri.UriSchemeHttps);
@@ -86,32 +110,27 @@ namespace MapViewer
                 if (!result)
                 {
                     MessageBox.Show("Ungültige URL");
-                    return; // Ohne gültige URL wäre uriResult hiermit null, also hier abbrechen
+                    return; // Without a valid URL it the result would be null.
                 }
 
                 bool portEingetippt = uriResult.OriginalString.Contains(uriResult.Host + ":");
 
                 if (!portEingetippt)
                     MessageBox.Show("Ports sind ungültig!");
+
             }
+
             catch (Exception ex)
             {
                 MessageBox.Show($"Fehler bei der URL-Prüfung: {ex.Message}");
             }
 
 
-            // 2. Jetzt wird eine Verbindung mit der FastAPI URL aufgebaut.
+            // 2. Now, a connection to the backend should be made and the data should be provided
+            // to the Viewer.
             try
             {
-                HttpResponseMessage response = await http.GetAsync(new Uri(uriResult, "/health"));
-
-                if (!response.IsSuccessStatusCode)
-                {
-                    MessageBox.Show($"Backend antwortet mit Fehler {(int)response.StatusCode}");
-                    return;
-                }
-
-                MessageBox.Show("Map Daten vom Backend geholt ");
+                AddMapData(uriResult);
             }
 
             catch (HttpRequestException ex)

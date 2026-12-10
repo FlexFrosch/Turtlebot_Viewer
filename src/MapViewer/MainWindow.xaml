@@ -5,7 +5,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:MapViewer"
         mc:Ignorable="d"
-        FontSize="14px"
+        FontSize="16px" Background="#e0eef0"
         Title="MainWindow" Height="850" Width="1450">
     <Grid>
         <Grid.RowDefinitions>
@@ -15,7 +15,7 @@
         </Grid.RowDefinitions>
         
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="0.3*"/>
             <ColumnDefinition Width="Auto"/>
             <ColumnDefinition Width="0.7*"/>
             <ColumnDefinition Width="0.3*"/>
@@ -30,6 +30,7 @@
         </Label>
 
         <TextBox x:Name="BackendURL" Grid.Column="2" Grid.Row="0" Background="AntiqueWhite"
+                 FontSize="22" Padding="5px"
                  VerticalContentAlignment="Center">
             https://
         </TextBox>
@@ -58,10 +59,18 @@
             
             <Label FontSize="22" x:Name="SavedCards" Margin="5px">Gespeicherte Karten</Label>
 
-            
-            <ListBox Grid.Column="0" Grid.Row="1" Background="#f0f0fe"></ListBox>
+            <ListBox Grid.Column="0" Grid.Row="1" Grid.ColumnSpan="2"
+                     x:Name="MapDataList" HorizontalContentAlignment="Stretch"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                     Background="#f0f0fe">
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <TextBlock Text="{Binding}" TextWrapping="Wrap"/>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
 
-        
+
         </Grid>
         
         
