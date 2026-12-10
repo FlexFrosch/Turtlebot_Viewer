@@ -1,3 +1,4 @@
 <Solution>
   <Project Path="src/MapViewer/MapViewer.csproj" />
+  <Project Path="Turtlebot_Viewer_Library/Turtlebot_Viewer_Library.csproj" Id="0a2e0c38-32b3-4c6b-803d-937ac9dac4e5" />
 </Solution>

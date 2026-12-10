@@ -8,6 +8,10 @@
     <UseWPF>true</UseWPF>
   </PropertyGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\..\Turtlebot_Viewer_Library\Turtlebot_Viewer_Library.csproj" />
+  </ItemGroup>
+
 	<ItemGroup>
 		<Resource Include="Data\Map.png" />
 	</ItemGroup>

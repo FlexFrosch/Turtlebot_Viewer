@@ -11,13 +11,14 @@
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
-            <RowDefinition Height="60px"/>
+            <RowDefinition Height="5px"/>
         </Grid.RowDefinitions>
         
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="0.3*"/>
             <ColumnDefinition Width="Auto"/>
             <ColumnDefinition Width="0.7*"/>
+            <ColumnDefinition Width="0.15*"/>
             <ColumnDefinition Width="0.3*"/>
         </Grid.ColumnDefinitions>
         
@@ -31,8 +32,8 @@
 
         <TextBox x:Name="BackendURL" Grid.Column="2" Grid.Row="0" Background="AntiqueWhite"
                  FontSize="22" Padding="5px"
-                 VerticalContentAlignment="Center">
-            https://
+                 VerticalContentAlignment="Center" KeyDown="BackendURL_KeyDown">
+            http://localhost:8000
         </TextBox>
 
 
@@ -40,9 +41,23 @@
                 Background="#CDCDCD" Click="ConnectToBackend_Click">
             Verbinden
         </Button>
-        
 
-        <TextBox Grid.Column="3" Grid.Row="1" Background="#f0f0fe"></TextBox>
+        <Label x:Name="ReachableLabel" Background="#f0f0f0" Foreground="Black"
+               Grid.Row="0" Grid.Column="3" Padding="10px"
+               HorizontalContentAlignment="Center">
+            Nicht verbunden
+        </Label>
+
+        <Border Grid.Column="4" Grid.Row="0" Grid.RowSpan="2"
+                Margin="5px 5px 0px 5px"
+                BorderBrush="Black" BorderThickness="0.5px">
+            <TextBlock x:Name="MapDetailData" 
+                       Background="#f0f0fe" 
+                       TextWrapping="Wrap">
+
+            </TextBlock>
+        </Border>
+       
 
         
         <Grid Grid.Column="0" Grid.Row="1">
@@ -57,12 +72,12 @@
             </Grid.ColumnDefinitions>
 
             
-            <Label FontSize="22" x:Name="SavedCards" Margin="5px">Gespeicherte Karten</Label>
+            <Label FontSize="22" x:Name="SavedCards" Grid.ColumnSpan="2" Margin="5px">Gespeicherte Karten</Label>
 
             <ListBox Grid.Column="0" Grid.Row="1" Grid.ColumnSpan="2"
                      x:Name="MapDataList" HorizontalContentAlignment="Stretch"
                      ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                     Background="#f0f0fe">
+                     Background="#f0f0fe" SelectionChanged="MapDataList_SelectionChanged">
                 <ListBox.ItemTemplate>
                     <DataTemplate>
                         <TextBlock Text="{Binding}" TextWrapping="Wrap"/>
@@ -74,7 +89,7 @@
         </Grid>
         
         
-        <Grid Grid.Column="1" Grid.ColumnSpan="2" Grid.Row="1">
+        <Grid Grid.Column="1" Grid.ColumnSpan="3" Grid.Row="1">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="*"/>
@@ -103,7 +118,7 @@
             
 
             <Label x:Name="ZoomLabel" Grid.Column="2" VerticalContentAlignment="Center"
-                   Padding="10px 5px"
+                   Padding="10px 5px" Margin="0px 5px"
                    BorderThickness="1" BorderBrush="SteelBlue">
                 100%
             </Label>
@@ -122,12 +137,12 @@
             </Button>
 
 
-            <ScrollViewer x:Name="MapView" Background="#CDCDCD" Margin="5px"
+            <ScrollViewer x:Name="MapView" Background="#CDCDCD" Margin="5px 0px"
                           Grid.Column="0" Grid.Row="1" Grid.ColumnSpan="5" 
                           HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
                 
                 
-                <Image x:Name="MapImage" Source="/Data/Map.png"  Stretch="None">
+                <Image x:Name="MapImage" Source="/Data/Map.png" Stretch="None">
                     <Image.LayoutTransform>
                         <ScaleTransform x:Name="MapScale" ScaleX="1" ScaleY="1"/>
                     </Image.LayoutTransform>
@@ -137,7 +152,7 @@
             </ScrollViewer>
             
             
-            <TextBox Grid.Row="3">Hallo</TextBox>
+            <TextBox Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="5" Margin="5px 5px">Hallo</TextBox>
         </Grid> 
 
     </Grid>

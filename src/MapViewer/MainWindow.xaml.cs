@@ -13,6 +13,8 @@ using System.Windows.Navigation;
 using System.Windows.Shapes;
 using System.Net.Http;
 using System.Net.Http.Json;
+using System.Text.Json;
+using Turtlebot_Viewer_Library;
 
 namespace MapViewer
 {
@@ -21,15 +23,29 @@ namespace MapViewer
     /// </summary>
     public partial class MainWindow : Window
     {
-        private static readonly HttpClient http = new HttpClient();
+        private bool isBackendDataBeingAdded = false;
+        private bool isConnectionAttemptInProgress;
+
+        private static readonly HttpClient http = new HttpClient
+        {
+            // Defines how long a client has to wait for a response before it shuts down the 
+            // connection attempt.
+            Timeout = TimeSpan.FromSeconds(10)
+        };
+
         private int ZoomValue = 100;
-        private const int MaxZoom = 200;
-        private const int MinZoom = 50;
+        private const int MaxZoom = 300;
+        private const int MinZoom = 60;
         public MainWindow()
         {
             InitializeComponent();
 
             MapImage.Source = new BitmapImage(new Uri("pack://application:,,,/Data/Map.png"));
+        }
+
+        private bool check_zoom_intervalls(int value)
+        {
+            return value >= MinZoom && value <= MaxZoom;
         }
 
         private void Zoom_in_click(object sender, RoutedEventArgs e)
@@ -55,11 +71,6 @@ namespace MapViewer
             setZoom(ZoomValue);
         }
 
-        private bool check_zoom_intervalls(int value)
-        {
-            return value >= MinZoom && value <= MaxZoom;
-        }
-
         private void setZoom(int value)
         {
             ZoomValue = value;
@@ -75,10 +86,18 @@ namespace MapViewer
         // (See ConnectToBackend_Click)
         private async Task AddMapData(Uri uriResult)
         {
+            // The Listbox should be cleared on every connection attempt
+            isBackendDataBeingAdded = true;
+
+            MapDataList.Items.Clear();
+            MapDetailData.Text = "";
+
             HttpResponseMessage response = await http.GetAsync(new Uri(uriResult, "/maps"));
+
 
             if (!response.IsSuccessStatusCode)
             {
+                setColorAndMessage("Fehlschlag", Brushes.Red);
                 MessageBox.Show($"Backend antwortet mit Fehler {(int)response.StatusCode}");
                 return;
             }
@@ -86,16 +105,41 @@ namespace MapViewer
 
             string inhalt = await response.Content.ReadAsStringAsync();
 
-            MapDataList.Items.Clear();
-            MapDataList.Items.Add(inhalt);
+            // If every value within a List is null, then a empty list should be created
+            List<Map> maps = JsonSerializer.Deserialize<List<Map>>(inhalt) ?? new();
 
-            
-            MessageBox.Show("Map Daten vom Backend geholt ");
+
+            foreach (Map map in maps)
+            {
+                MapDataList.Items.Add(map);
+            }
+
+            setColorAndMessage("Verbunden", Brushes.Green);
+
+            isBackendDataBeingAdded = false;
+            // MessageBox.Show("Map Daten vom Backend geholt ");
         }
 
 
-        private async void ConnectToBackend_Click(object sender, RoutedEventArgs e)
+        // This function sets the color and message depending on the state of the 
+        // connection to the associated backend
+        private void setColorAndMessage(string message, Brush color)
         {
+            ReachableLabel.Content = message;
+            ReachableLabel.Foreground = color;
+        }
+
+
+        private async void ConnectionToBackend()
+        {
+            if (isConnectionAttemptInProgress)
+                return;
+
+
+            isConnectionAttemptInProgress = true;
+            setColorAndMessage("Verbinden", Brushes.Black);
+
+
             string uriName = BackendURL.Text.Trim();
             Uri uriResult;
 
@@ -106,42 +150,122 @@ namespace MapViewer
 
             try
             {
-
+                // If the given URL is not a valid URL, this will not be used for the connection
                 if (!result)
                 {
-                    MessageBox.Show("Ungültige URL");
+                    setColorAndMessage("Ungültige URL", Brushes.Red);
+
+                    // MessageBox.Show("Ungültige URL");
+
                     return; // Without a valid URL it the result would be null.
                 }
 
                 bool portEingetippt = uriResult.OriginalString.Contains(uriResult.Host + ":");
 
-                if (!portEingetippt)
-                    MessageBox.Show("Ports sind ungültig!");
 
+                // If there is not a port given or there is a port given, which is out of the port range,
+                // then this will also not be used in the process.
+                if (!portEingetippt)
+                {
+                    setColorAndMessage("Port ungültig", Brushes.Red);
+
+                    // MessageBox.Show("Ports sind ungültig!");
+
+                    return;
+                }
             }
 
             catch (Exception ex)
             {
+                setColorAndMessage("Fehlschlag", Brushes.Red);
                 MessageBox.Show($"Fehler bei der URL-Prüfung: {ex.Message}");
+                return;
             }
+
 
 
             // 2. Now, a connection to the backend should be made and the data should be provided
             // to the Viewer.
             try
             {
-                AddMapData(uriResult);
+                await AddMapData(uriResult);
             }
 
+            // If the backend is not reachable
             catch (HttpRequestException ex)
             {
+                setColorAndMessage("Fehlschlag", Brushes.Red);
                 MessageBox.Show("Backend nicht erreichbar: \n" + ex.Message);
             }
 
+            // If the connection attempt is too long, then there will be a error
             catch (TaskCanceledException)
             {
+                setColorAndMessage("Fehlschlag", Brushes.Red);
                 MessageBox.Show("Zeitüberschreitung - Läuft das Backend überhaupt? ");
             }
+
+            // If the response is not a valid JSON.
+            catch (JsonException ex)
+            {
+                setColorAndMessage("Fehlschlag", Brushes.Red);
+                MessageBox.Show("Antwort ist kein gültiges JSON:\n" + ex.Message);
+            }
+
+            finally
+            {
+                isConnectionAttemptInProgress = false;
+            }
+        }
+
+
+        // This is just a event for the connection to the Backend
+        private async void ConnectToBackend_Click(object sender, RoutedEventArgs e)
+        {
+            setColorAndMessage("Verbinden", Brushes.Black);
+
+            ConnectionToBackend();
+        }
+
+
+        // This event is providing a connection to the backend but by pressing the Enter-key
+        private void BackendURL_KeyDown(object sender, KeyEventArgs e)
+        {
+            setColorAndMessage("Verbinden", Brushes.Black);
+
+            // If Enter is hit, the connection to the backend will be started
+            if (e.Key == Key.Enter)
+            {
+                e.Handled = true;
+
+                ConnectionToBackend();
+            }
+        }
+
+
+        // This event adds a detailed text to the MapDetailDate-Textbox depending on the selected
+        // List of maps
+        private void MapDataList_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (MapDataList.SelectedItem == null)
+            {
+                return;
+            }
+            
+            Map SelectedMap = (Map)MapDataList.SelectedItem;
+
+            MapDetailData.Text =
+                $"Name: {SelectedMap.Name}\n" +
+                $"CreatedAt: {SelectedMap.CreatedAt}\n" +
+                $"Source: {SelectedMap.Source}\n" +
+                $"Frame: {SelectedMap.Frame}\n" +
+                $"Resolution: {SelectedMap.Resolution}\n" +
+                $"Height: {SelectedMap.Height}\n" +
+                $"Width: {SelectedMap.Width}\n" +
+                $"Origin_X: {SelectedMap.OriginX}\n" +
+                $"Origin_Y: {SelectedMap.OriginY}\n" +
+                $"Origin_yaw: {SelectedMap.OriginYaw}\n" +
+                $"Data: {SelectedMap.Data}\n"; 
         }
     }
 }
