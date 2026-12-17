@@ -229,7 +229,7 @@ namespace MapViewer
 
 
         // This event is providing a connection to the backend but by pressing the Enter-key
-        private void BackendURL_KeyDown(object sender, KeyEventArgs e)
+        private void BackendURL_KeyDown_ProvideConnection(object sender, KeyEventArgs e)
         {
             setColorAndMessage("Verbinden", Brushes.Black);
 

@@ -5,8 +5,8 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:MapViewer"
         mc:Ignorable="d"
-        FontSize="16px" Background="#e0eef0"
-        Title="MainWindow" Height="850" Width="1450">
+        FontSize="18px" Background="#e0eef0"
+        Title="MainWindow" Height="1050" Width="1450">
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
@@ -32,23 +32,23 @@
 
         <TextBox x:Name="BackendURL" Grid.Column="2" Grid.Row="0" Background="AntiqueWhite"
                  FontSize="22" Padding="5px"
-                 VerticalContentAlignment="Center" KeyDown="BackendURL_KeyDown">
+                 VerticalContentAlignment="Center" KeyDown="BackendURL_KeyDown_ProvideConnection">
             http://localhost:8000
         </TextBox>
 
 
-        <Button x:Name="ConnectToBackend" Grid.Column="3" Grid.Row="0"
+        <Button x:Name="ConnectToBackend" Grid.Column="3" Grid.Row="0" Width="Auto"
                 Background="#CDCDCD" Click="ConnectToBackend_Click">
             Verbinden
         </Button>
 
         <Label x:Name="ReachableLabel" Background="#f0f0f0" Foreground="Black"
-               Grid.Row="0" Grid.Column="3" Padding="10px"
+               Grid.Row="0" Grid.Column="4" Padding="10px"
                HorizontalContentAlignment="Center">
             Nicht verbunden
         </Label>
 
-        <Border Grid.Column="4" Grid.Row="0" Grid.RowSpan="2"
+        <Border Grid.Column="4" Grid.Row="1" Grid.RowSpan="2"
                 Margin="5px 5px 0px 5px"
                 BorderBrush="Black" BorderThickness="0.5px">
             <TextBlock x:Name="MapDetailData" 
