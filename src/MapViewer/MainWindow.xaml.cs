@@ -15,6 +15,9 @@ using System.Net.Http;
 using System.Net.Http.Json;
 using System.Text.Json;
 using Turtlebot_Viewer_Library;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using System.Diagnostics.Eventing.Reader;
 
 namespace MapViewer
 {
@@ -91,6 +94,7 @@ namespace MapViewer
 
             MapDataList.Items.Clear();
             MapDetailData.Text = "";
+            MapImage.Source = null;
 
             HttpResponseMessage response = await http.GetAsync(new Uri(uriResult, "/maps"));
 
@@ -245,27 +249,86 @@ namespace MapViewer
 
         // This event adds a detailed text to the MapDetailDate-Textbox depending on the selected
         // List of maps
-        private void MapDataList_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        private async void MapDataList_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
+            string uriName = BackendURL.Text.Trim();
+            Uri uriResult;
+
+
+            // gets a result, if the URI was typed in correctly
+            bool result = Uri.TryCreate(uriName, UriKind.Absolute, out uriResult)
+                && (uriResult.Scheme == Uri.UriSchemeHttp || uriResult.Scheme == Uri.UriSchemeHttps);
+
+
+            // Checks if a map was selected. If no, then it just returns nothing.
             if (MapDataList.SelectedItem == null)
             {
                 return;
             }
-            
+
+
             Map SelectedMap = (Map)MapDataList.SelectedItem;
 
+            int SelectedItemId = SelectedMap.Id;
+
+            // fetching the data for the selected item from the backend
+            HttpResponseMessage response = await http.GetAsync(new Uri(uriResult, $"/maps/{SelectedItemId}"));
+
+
+            // If the connection has failed
+            if (!response.IsSuccessStatusCode)
+            {
+                setColorAndMessage("Fehlschlag", Brushes.Red);
+                MessageBox.Show($"Backend antwortet mit Fehler {(int)response.StatusCode}");
+                return;
+            }
+
+            // It gets the content for the listBox and for displaying the associated Image in the middle
+            string content = await response.Content.ReadAsStringAsync();
+
+            // If every value within a map is null, then a empty map should be created
+            Map map = JsonSerializer.Deserialize<Map>(content) ?? new();
+
+
             MapDetailData.Text =
-                $"Name: {SelectedMap.Name}\n" +
-                $"CreatedAt: {SelectedMap.CreatedAt}\n" +
-                $"Source: {SelectedMap.Source}\n" +
-                $"Frame: {SelectedMap.Frame}\n" +
-                $"Resolution: {SelectedMap.Resolution}\n" +
-                $"Height: {SelectedMap.Height}\n" +
-                $"Width: {SelectedMap.Width}\n" +
-                $"Origin_X: {SelectedMap.OriginX}\n" +
-                $"Origin_Y: {SelectedMap.OriginY}\n" +
-                $"Origin_yaw: {SelectedMap.OriginYaw}\n" +
-                $"Data: {SelectedMap.Data}\n"; 
+                $"Name: {map.Name}\n" +
+                $"CreatedAt: {map.CreatedAt}\n" +
+                $"Source: {map.Source}\n" +
+                $"Frame: {map.Frame}\n" +
+                $"Resolution: {map.Resolution}\n" +
+                $"Height: {map.Height}\n" +
+                $"Width: {map.Width}\n" +
+                $"Origin_X: {map.OriginX}\n" +
+                $"Origin_Y: {map.OriginY}\n" +
+                $"Origin_yaw: {map.OriginYaw}\n";
+
+            // MessageBox.Show($"{map.Id}");
+
+            // the byte-array pixel sets the size based of the resolution (Height and Width) of the image
+            byte[] pixel = new byte[map.Width * map.Height];
+
+
+            // This for loop should add a colour to the associated pixel.
+            // Due to that this loop runs as long as the length of the byte-array "pixel"
+            for (int i = 0; i < pixel.Length; i++)
+            {
+                // if value is 100, it is gray
+                if (map.Data[i] == 100)
+                    pixel[i] = 154;
+
+                // If value is 0, it is white
+                else if (map.Data[i] == 0) 
+                    pixel[i] = 255;
+
+                // If value is -1, it is black
+                else if (map.Data[i] == -1)
+                    pixel[i] = 0;
+            }
+
+            // Put the data into the image, so the map can be displayed
+            MapImage.Source = BitmapSource.Create(
+                map.Width, map.Height, 96, 96, PixelFormats.Gray8, null, pixel, map.Width
+            ); // The 96 as one of the parameter is the amount of dpi for the image.
         }
     }
 }
